@@ -5,6 +5,7 @@ internal object BridgeEvents {
     const val CLOSE_WIDGET = "close-widget"
     const val WIDGET_BACK = "widget-back"
     const val SET_CW_CONVERSATION = "set-cw-conversation"
+    const val OPEN_URL = "open-url"
 
     fun nameOf(message: Map<String, Any?>): String =
         message["event"] as? String ?: message["type"] as? String ?: "unknown"

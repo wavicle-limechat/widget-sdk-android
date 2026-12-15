@@ -30,7 +30,8 @@ data class WidgetConfig internal constructor(
     val onConversationTokenChange: ((String) -> Unit)?,
     val instanceId: String?,
     val showLegacyBackIcon: Boolean,
-    val hideFilePicker: Boolean
+    val hideFilePicker: Boolean,
+    val nativeLinkHandling: Boolean = false
 ) : Serializable {
     
     /**
@@ -122,6 +123,7 @@ data class WidgetConfig internal constructor(
         private var instanceId: String? = null
         private var showLegacyBackIcon: Boolean = false
         private var hideFilePicker: Boolean = false
+        private var nativeLinkHandling: Boolean = false
         
         /**
          * Set the locale for the widget
@@ -201,6 +203,14 @@ data class WidgetConfig internal constructor(
             this.hideFilePicker = hideFilePicker
             return this
         }
+
+        /**
+         * Send product link taps to [ai.limechat.widget.WidgetCallback.onOpenLink] (default false)
+         */
+        fun setNativeLinkHandling(nativeLinkHandling: Boolean): Builder {
+            this.nativeLinkHandling = nativeLinkHandling
+            return this
+        }
         
         /**
          * Build and validate the configuration
@@ -221,7 +231,8 @@ data class WidgetConfig internal constructor(
                 onConversationTokenChange = onConversationTokenChange,
                 instanceId = instanceId,
                 showLegacyBackIcon = showLegacyBackIcon,
-                hideFilePicker = hideFilePicker
+                hideFilePicker = hideFilePicker,
+                nativeLinkHandling = nativeLinkHandling
             )
         }
         

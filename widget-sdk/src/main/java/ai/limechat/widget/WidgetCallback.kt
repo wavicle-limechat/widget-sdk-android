@@ -25,4 +25,10 @@ interface WidgetCallback {
      * @param token The new conversation token
      */
     fun onConversationTokenChange(token: String) {}
+
+    /**
+     * Called when a product link is tapped, with `setNativeLinkHandling(true)`.
+     * Return true if you opened it. Otherwise the SDK opens it in the browser.
+     */
+    fun onOpenLink(link: WidgetLink): Boolean = false
 }

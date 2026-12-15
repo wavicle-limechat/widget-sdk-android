@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `WidgetConfig.Builder.setNativeLinkHandling` (default `false`) and `WidgetCallback.onOpenLink`. With it on, product link taps go to `onOpenLink`. Return `true` if you opened the link, otherwise the SDK opens it.
+
 ## [0.2.0] - 2026-11-13
 
 > **Upgrade note: unverified contact update.** User details passed to the SDK reach the widget through `rnUser` with no verification. On every customer message the server updates the contact, and can merge into an existing contact with the same email or phone. If you use identity validation, pass `identifier` and the identifier hash (`identifierHash`) so the contact is verified.
