@@ -31,4 +31,11 @@ interface WidgetCallback {
      * Return true if you opened it. Otherwise the SDK opens it in the browser.
      */
     fun onOpenLink(link: WidgetLink): Boolean = false
+
+    /**
+     * Called when the visitor taps the widget's back button (`widget-back`).
+     * Return true if you handled it, for example by asking the visitor first.
+     * Otherwise the SDK closes the widget, as before.
+     */
+    fun onBack(): Boolean = false
 }

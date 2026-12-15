@@ -370,7 +370,10 @@ class LimechatWidgetView @JvmOverloads constructor(
                 val processed = messageHandler.processMessage(data)
                 processed?.let { message ->
                     when (BridgeEvents.nameOf(message)) {
-                        BridgeEvents.CLOSE_WIDGET, BridgeEvents.WIDGET_BACK ->
+                        BridgeEvents.CLOSE_WIDGET ->
+                            CloseHandler.handle(context, config?.showLegacyBackIcon ?: false, callback)
+                        // the app gets back first; if it does not handle it, back closes as before
+                        BridgeEvents.WIDGET_BACK -> if (callback?.onBack() == true) Unit else
                             CloseHandler.handle(context, config?.showLegacyBackIcon ?: false, callback)
                         // the old page can still post after reset() or reload(): only the current page counts
                         BridgeEvents.SET_CW_CONVERSATION -> if (!pageStarted) Unit else {

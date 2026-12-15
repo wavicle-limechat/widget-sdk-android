@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `WidgetConfig.Builder.setNativeLinkHandling` (default `false`) and `WidgetCallback.onOpenLink`. With it on, product link taps go to `onOpenLink`. Return `true` if you opened the link, otherwise the SDK opens it.
+- `WidgetCallback.onBack(): Boolean` (default `false`), called when the visitor taps the widget's back button (`widget-back`). Return `true` if you handled it. Otherwise back closes the widget, as before.
 
 ## [0.2.0] - 2026-11-13
 
