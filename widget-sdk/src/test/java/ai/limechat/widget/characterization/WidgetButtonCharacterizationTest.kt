@@ -83,8 +83,8 @@ class WidgetButtonCharacterizationTest {
 
     @Test
     fun `pins current behaviour - SDK_VERSION constant matches gradle version 0_2_0`() {
-        assertEquals("0.2.0", LimechatWidgetButton.SDK_VERSION)
-        assertEquals("0.2.0", LimechatWidgetButton.getSDKVersion())
+        assertEquals("0.2.1", LimechatWidgetButton.SDK_VERSION)
+        assertEquals("0.2.1", LimechatWidgetButton.getSDKVersion())
     }
 
     @Test

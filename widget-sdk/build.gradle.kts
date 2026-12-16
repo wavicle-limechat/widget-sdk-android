@@ -60,7 +60,7 @@ afterEvaluate {
                 
                 groupId = "com.github.wavicle-limechat"
                 artifactId = "widget-sdk-android"
-                version = "0.2.0"
+                version = "0.2.1"
                 
                 pom {
                     name.set("LimeChat Widget Android SDK")
