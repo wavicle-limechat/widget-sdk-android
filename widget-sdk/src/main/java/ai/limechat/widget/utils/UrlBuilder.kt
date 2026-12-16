@@ -34,6 +34,8 @@ object UrlBuilder {
             WidgetConfig.ColorScheme.DARK -> "dark"
             WidgetConfig.ColorScheme.AUTO -> "auto"
         }
+        // opt-in: the widget sends link taps to the app as open-url events
+        if (config.nativeLinkHandling) params["link_handling"] = "native"
         
         config.customAttributes?.let { attrs ->
             if (attrs.isNotEmpty()) {

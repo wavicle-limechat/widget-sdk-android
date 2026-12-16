@@ -190,7 +190,7 @@ class WidgetWebViewManager(
                     when (event) {
                         "loaded" -> callback?.onLoaded()
                         "close-widget" -> callback?.onClose()
-                        "widget-back" -> callback?.onClose() // Handle back button same as close
+                        "widget-back" -> if (callback?.onBack() == true) Unit else callback?.onClose()
                         else -> callback?.onMessage(message)
                     }
                 }

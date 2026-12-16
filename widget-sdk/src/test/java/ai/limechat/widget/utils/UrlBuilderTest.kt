@@ -16,6 +16,13 @@ class UrlBuilderTest {
         assertTrue(url.contains("website_token=test-token"))
         assertTrue(url.contains("locale=en"))
         assertTrue(url.contains("color_scheme=light"))
+        assertFalse(url.contains("link_handling"))
+    }
+
+    @Test
+    fun `native link handling adds link_handling=native`() {
+        val config = WidgetConfig.builder("test-token").setNativeLinkHandling(true).build()
+        assertTrue(UrlBuilder.buildWidgetUrl(config).contains("color_scheme=light&link_handling=native"))
     }
 
     @Test

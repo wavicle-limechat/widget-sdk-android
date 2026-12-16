@@ -10,7 +10,9 @@ import ai.limechat.widget.internal.WidgetWebViewClient
 import ai.limechat.widget.models.WidgetConfig
 import ai.limechat.widget.utils.MessageHandler
 import ai.limechat.widget.utils.UrlBuilder
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.util.AttributeSet
 import android.os.SystemClock
 import android.util.Log
@@ -343,13 +345,35 @@ class LimechatWidgetView @JvmOverloads constructor(
         loadUrl(UrlBuilder.buildWidgetUrl(config, cwConversation))
     }
 
+    /** The app gets the link first. If it does not open it, the SDK opens it in the browser */
+    private fun openLink(message: Map<String, Any?>) {
+        val link = WidgetLink.from(message) ?: return
+        if (callback?.onOpenLink(link) == true) return
+        val intent = Intent(Intent.ACTION_VIEW, link.url)
+        if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            callback?.onError(
+                WidgetError(
+                    WidgetError.ErrorCode.WEBVIEW_ERROR,
+                    "No app found to open link",
+                    context = mapOf("url" to link.url.toString())
+                )
+            )
+        }
+    }
+
     private fun handleMessage(data: String) {
         coroutineScope.launch {
             try {
                 val processed = messageHandler.processMessage(data)
                 processed?.let { message ->
                     when (BridgeEvents.nameOf(message)) {
-                        BridgeEvents.CLOSE_WIDGET, BridgeEvents.WIDGET_BACK ->
+                        BridgeEvents.CLOSE_WIDGET ->
+                            CloseHandler.handle(context, config?.showLegacyBackIcon ?: false, callback)
+                        // the app gets back first; if it does not handle it, back closes as before
+                        BridgeEvents.WIDGET_BACK -> if (callback?.onBack() == true) Unit else
                             CloseHandler.handle(context, config?.showLegacyBackIcon ?: false, callback)
                         // the old page can still post after reset() or reload(): only the current page counts
                         BridgeEvents.SET_CW_CONVERSATION -> if (!pageStarted) Unit else {
@@ -360,6 +384,7 @@ class LimechatWidgetView @JvmOverloads constructor(
                                 callback?.takeIf { firstReady }?.onLoaded()
                             }
                         }
+                        BridgeEvents.OPEN_URL -> openLink(message)
                         else -> callback?.onMessage(message)
                     }
                 }

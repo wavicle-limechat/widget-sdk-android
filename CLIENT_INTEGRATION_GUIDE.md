@@ -19,6 +19,8 @@
     - [Displaying the Widget Button](#displaying-the-widget-button)
 3. [Advanced Configuration](#️-advanced-configuration)
     - [WidgetConfig Options](#widgetconfig-options)
+    - [Product Links](#product-links)
+    - [Back Button](#back-button)
     - [Custom Attributes](#custom-attributes)
 4. [Customizing the Widget Button](#-customizing-the-widget-button)
     - [Using a Custom Button](#using-a-custom-button)
@@ -190,6 +192,7 @@ val config = WidgetConfig.builder("YOUR_WEBSITE_TOKEN")    // Required: Your Lim
     .setInstanceId("unique-widget-instance")               // Optional: For widget isolation and persistence
     .setShowLegacyBackIcon(true)                           // Optional: Enable legacy back icon (default: false)
     .setHideFilePicker(true)                               // Optional: Hide the attachment button (default: false)
+    .setNativeLinkHandling(true)                           // Optional: Send product link taps to onOpenLink (default: false)
     .build()
 ```
 
@@ -201,6 +204,33 @@ val config = WidgetConfig.builder("YOUR_WEBSITE_TOKEN")    // Required: Your Lim
 #### Added after v0.0.9:
 
 - **`setHideFilePicker(Boolean)`**: Hides the attachment button in the widget (default: false).
+- **`setNativeLinkHandling(Boolean)`**: Sends product link taps to `onOpenLink` (default: false).
+
+### Product Links
+
+With `setNativeLinkHandling(true)`, a tap on a product link calls `onOpenLink`. Return `true` if you opened your own screen. Otherwise the SDK opens the link in the browser.
+
+`link` has `url`, `source`, `linkType`, `label` and `product` (`id`, `variantId`, `title`, `url`).
+
+```kotlin
+override fun onOpenLink(link: WidgetLink): Boolean {
+    val productId = link.product?.id ?: return false
+    showProduct(productId)
+    return true
+}
+```
+
+### Back Button
+
+A tap on the widget's back button calls `onBack`. Return `true` if you handled it, for example by asking the visitor whether to clear the conversation. Otherwise the SDK closes the widget, as before.
+
+```kotlin
+override fun onBack(): Boolean {
+    hideWidget()
+    showLeaveChatPrompt()
+    return true
+}
+```
 
 ### Custom Attributes
 
@@ -513,7 +543,7 @@ A held `open` message and unflushed message attributes stay held and go out at t
 
 ### Widget Close Events
 
-The `onClose()` callback is triggered by the `close-widget` event, when the user clicks the minimize/close button.
+The `onClose()` callback is triggered by the `close-widget` event, when the user clicks the minimize/close button. The back button calls `onBack()` first, and closes only if `onBack()` returns `false`.
 
 ---
 
@@ -752,6 +782,7 @@ Calling `init` again clears a held open message and unflushed message attributes
 | `setInstanceId(instanceId: String?)` | Isolates stored conversations. No `:` or `/`. |
 | `setShowLegacyBackIcon(showLegacyBackIcon: Boolean)` | Legacy close behaviour. |
 | `setHideFilePicker(hideFilePicker: Boolean)` | Hide the attachment button. |
+| `setNativeLinkHandling(nativeLinkHandling: Boolean)` | Send product link taps to `onOpenLink`. Default false. |
 
 ### WidgetConfig.User
 
@@ -766,6 +797,8 @@ Calling `init` again clears a held open message and unflushed message attributes
 | `onError(error: WidgetError)` | A load, http or script error. |
 | `onMessage(message: Map<String, Any?>)` | Widget events other than close and token. None are sent today. |
 | `onConversationTokenChange(token: String)` | Optional. The conversation token changed. |
+| `onOpenLink(link: WidgetLink): Boolean` | Optional. A product link was tapped, with `setNativeLinkHandling(true)`. Return `true` if you opened it. |
+| `onBack(): Boolean` | Optional. The visitor tapped the widget's back button. Return `true` if you handled it, otherwise the widget closes. |
 
 ### WidgetError
 
